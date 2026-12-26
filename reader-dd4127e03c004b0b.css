@@ -176,3 +176,7 @@ main.introSpread{grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-templ
  .songGo{min-height:44px;padding:4px 15px;display:inline-flex;align-items:center;justify-content:center;background:#fff0ab;color:#193553;font-weight:800;text-decoration:none;border-radius:18px;line-height:1.15;font-size:clamp(15px,2.2vw,24px)}
  @media(max-width:630px){header:has(.songGo) .brand{font-size:0;gap:0}header:has(.songGo) .brand svg{width:29px;height:29px}.songGo{max-width:98px;padding:3px 6px}}
  
+.ch[hidden]{display:block!important;visibility:hidden!important}
+.buttons button.hintButton{background:white;border:2px solid #97aeb9;color:#334e61;font-size:clamp(18px,2.4vmin,26px)}
+.ch{font-size:clamp(26px,4vmin,42px)}
+.ch span{display:inline-block}

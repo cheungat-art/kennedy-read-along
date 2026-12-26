@@ -450,7 +450,7 @@ function nextPrompt(){
 function full(){let e=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch(()=>{});return}const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f)f.call(e)?.catch(()=>{});else message('For a larger page, turn your device sideways.')}catch{}}
 function message(t){$('#error').textContent=t;$('#error').hidden=false;clearTimeout(message.h);message.h=setTimeout(()=>$('#error').hidden=true,3800)}
 function clearLit(){$$('.lit').forEach(el=>el.classList.remove('lit'));focus=-1}
-function halt(clear=true){seq++;playing=false;playingPage=false;clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(af);audio.onended=audio.onerror=audio.onplaying=null;audio.pause();hold=null;if(clear)clearLit();document.body.classList.remove('quiet')}
+function halt(clear=true){if(mode==='vocab'){const clue=$('.ch');if(clue)clue.hidden=true}seq++;playing=false;playingPage=false;clearTimeout(timer);clearTimeout(hideTimer);cancelAnimationFrame(af);audio.onended=audio.onerror=audio.onplaying=null;audio.pause();hold=null;if(clear)clearLit();document.body.classList.remove('quiet')}
 function track(index,selector){if(index===focus)return;clearLit();focus=index;if(selector==='.spot'){$$('.spot[data-i="'+index+'"]').forEach(el=>el.classList.add('lit'));if(big)moveLens(index)}else if(selector) $$(selector)[index]?.classList.add('lit')}
 function clip(raw,timing,selector,done,options={}){
  const s=seq;playing=true;let last=-2;const amin=options.from||0;
@@ -627,11 +627,20 @@ function evidence(p){
 function lookBack(){const old=mode,i=step,p=stageInfo.p;read(p,!!b.pages[p-1].t,()=>({quiz,vocab,sound:boxes}[old](i)))}
 function evidenceRead(i=0){if(!stageInfo)return;let t=stageInfo.rec.t;if(!t)return;if(mode==='sound'&&busy)return;halt();english(t,'.spot',()=>later(clearLit,520),i?Math.max(0,b.audio[t].t[i]-.012):0)}
 function vocab(i){if(i>=b.v.length)return start();setup('vocab');step=i;const v=b.v[i];
- root.innerHTML=header('New words · '+(i+1)+' / '+b.v.length)+'<main>'+evidence(v.p)+'<div class="side card"><h1 id="term">'+tokens(v.word)+'</h1><p class="detail" id="meaning">'+tokens(v.eng)+'</p><p class="ch" lang="zh-HK">'+v.ch.split('。').filter(Boolean).map(t=>'<span>'+t+'。</span>').join('')+'</p><div class="buttons">'+btn('vSpeak()','sound','English','pale')+btn('onlyCanton()','sound','廣東話','pale')+'</div><div class="buttons">'+(i?btn('vocab('+(i-1)+')','left','Previous word','',true):'')+btn('vocab('+(i+1)+')',i+1===b.v.length?'play':'right',i+1===b.v.length?'Read':'Next word','yellow')+'</div></div></main>';
+ root.innerHTML=header('New words · '+(i+1)+' / '+b.v.length)+'<main>'+evidence(v.p)+'<div class="side card"><h1 id="term">'+tokens(v.word)+'</h1><p class="detail" id="meaning">'+tokens(v.eng)+'</p><p class="ch" lang="zh-HK" hidden>'+v.ch.split('。').filter(Boolean).slice(0,1).map(t=>'<span>'+t+'。</span>').join('')+'</p><div class="buttons">'+btn('vSpeak()','sound','English','pale')+btn('onlyCanton()','sound','廣東話','pale hintButton',false,'lang="zh-HK"')+'</div><div class="buttons">'+(i?btn('vocab('+(i-1)+')','left','Previous word','',true):'')+btn('vocab('+(i+1)+')',i+1===b.v.length?'play':'right',i+1===b.v.length?'Read':'Next word','yellow')+'</div></div></main>';
  showPage(v.p);resizeContent();vSpeak()}
-function vSpeak(){let v=b.v[step];phraseList([[v.word,'#term .part'],[v.eng,'#meaning .part']],()=>canton(0))}
-function onlyCanton(){halt();canton(0)}
-function canton(k){if(k>=2){clearLit();return}let v=b.v[step];track(k,'.ch span');clip(v.clip[k],null,null,()=>later(()=>canton(k+1),250),{type:v.clip[k].startsWith('UklGR')?'wav':'mpeg'})}
+function vSpeak(){
+ const v=b.v[step];
+ phraseList([[v.word,'#term .part'],[v.eng,'#meaning .part']])
+}
+function onlyCanton(){
+ const v=b.v[step],hint=$('.ch'),recording=v.clip[0];
+ halt();
+ if(!recording){vSpeak();return}
+ hint.hidden=false;
+ track(0,'.ch span');
+ clip(recording,null,null,()=>later(()=>phraseList([[v.word,'#term .part']]),250),{type:recording.startsWith('UklGR')?'wav':'mpeg'})
+}
 function levels(){return '<label class="speed"><select aria-label="Reading support" onchange="support=+this.value;mode===\'quiz\'?quiz(step):boxes(step)">'+['Show me','Try it','Tell me'].map((x,i)=>'<option value="'+i+'" '+(support===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'+icon('down')+'</label>'}
 let correct=false,showOptions=true;
 const answerViews=b.cover?b.views:b.code==='BD-005'?{2:[.449,.20,.995,.995],8:[.854,.566,.999,.825]}:{6:[.406,.055,.819,.53],7:[.107,.04,.521,.49],9:[.22,.04,.782,.65],12:[.349,.214,.645,.481],16:[.301,.103,.701,.464]};
